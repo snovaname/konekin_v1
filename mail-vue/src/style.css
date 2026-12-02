@@ -1,0 +1,336 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dark-border) transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+}
+
+#app {
+    width: 100%;
+    height: 100%;
+}
+
+:deep(.el-input__inner:focus) {
+    background-color: transparent !important;
+    border-color: #dcdfe6 !important;
+}
+
+.el-table thead th {
+    font-weight: bold !important;
+}
+
+body {
+    font-family: Inter, "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+    line-height: 1.5;
+    color: var(--el-text-color-primary);
+    font-size: 14px;
+}
+
+html, body {
+    background: var(--el-bg-color);
+}
+
+ul, ol {
+    list-style: none;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    outline: none;
+    border: none;
+    background: none;
+}
+
+*:focus {
+    outline: none;
+}
+
+.el-message {
+    white-space: nowrap !important;
+}
+
+.message-bottom {
+    top: auto !important;
+    bottom: 20px !important;
+
+    .el-icon {
+        display: none !important;
+    }
+}
+
+.el-input-group__append, .el-input-group__prepend {
+    color: var(--el-text-color-primary) !important;
+}
+
+.tox .tox-dialog__iframe.tox-dialog__iframe--opaque {
+    background-color: var(--el-bg-color) !important;
+}
+
+.tox .tox-dialog--width-lg {
+    height: 850px !important;
+    @media (max-width: 1024px) {
+        height: calc(100% - 40px) !important;
+    }
+}
+
+.tox .tox-dialog__body-content {
+    overflow: initial !important;
+    max-height: min(850px, calc(100vh - 110px)) !important;
+    @media (max-width: 1024px) {
+        box-sizing: initial !important;
+        max-height: min(850px, calc(100% - 40px)) !important;
+    }
+}
+
+.tox-dialog__body-content {
+    height: auto !important;
+    flex-basis: auto !important;
+}
+
+.tox .tox-collection--grid .tox-collection__group {
+    max-height: 220px !important;
+}
+
+:root {
+    --el-color-primary: #18181b;
+    --el-color-primary-dark-2: #09090b;
+    --el-color-primary-light-3: #52525b;
+    --el-color-primary-light-5: #71717a;
+    --el-color-primary-light-7: #a1a1aa;
+    --el-color-primary-light-9: #f4f4f5;
+
+    --extra-light-fill: #FAFCFF;
+    --settings-page-background: #fafbfc;
+    --light-ill: #F5F7FA;
+    --light-border: #E4E7ED;
+    --header-actions-border: inset 0 -1px 0 0 var(--el-border-color-lighter);
+    --aside-backgound: #ffffff;
+    --aside-menu-active-background: #f4f4f5;
+    --loadding-background: rgba(255, 255, 255, 0.8);
+    --dark-border: #CDD0D6;
+    --base-fill: #F0F2F5;
+    --regular-text-color: #585d69;
+    --light-border-color: #e7e9ec;
+    --aside-right-border: 1px 0 0 rgba(24, 24, 27, .08);
+    --choose-account-background: #fafafa;
+    --el-text-color-regular: var(--el-text-color-primary);
+    --email-scroll-content-color: #71717a;
+    --search-hit-background: #ffe58f;
+    --email-hover-background: #f4f4f5;
+    --email-right-click-background: #f4f4f5;
+    --login-border: none;
+    --form-desc-color: #71717a;
+    --login-switch-color: #006be6;
+    --scrollbar-track-color: #A8ABB2;
+    --base-border-color: #DCDFE6;
+    --secondary-text-color: #909399;
+    --message-block-color: rgba(0, 0, 0, 0);
+    --loading-hide-transition: all 200ms;
+}
+
+.dark {
+    --extra-light-fill: #191919;
+    --settings-page-background: var(--extra-light-fill);
+    --light-ill: #262727;
+    --light-border: #414243;
+    --aside-backgound: #18181b;
+    --aside-menu-active-background: #27272a;
+    --header-actions-border: inset 0 -1px 0 0 var(--el-border-color-lighter);
+    --loadding-background: rgba(0, 0, 0, 0.3);
+    --dark-border: #636466;
+    --base-fill: #303030;
+    --regular-text-color: #bfbdbc;
+    --light-border-color: #414243;
+    --aside-right-border: 1px 0 0 rgba(255, 255, 255, .08);
+    --choose-account-background: #27272a;
+    --email-scroll-content-color: rgba(255, 255, 255, 0.3);
+    --search-hit-background: #8a6a12;
+    --email-hover-background: #27272a;
+    --email-right-click-background: var(--email-hover-background);
+    --login-border: none;
+    --form-desc-color: #8D9095;
+    --login-switch-color: rgb(102, 177, 255);
+    --scrollbar-track-color: #8D9095;
+    --base-border-color: #4C4D4F;
+    --secondary-text-color: #A3A6AD;
+    --message-block-color: rgba(30, 30, 30, 0.2);
+    --el-border-color: #414243 !important;
+}
+
+body {
+    --el-color-primary: #18181b;
+    --el-color-primary-rgb: 24, 24, 27;
+    --el-color-primary-dark-2: #09090b;
+    --el-color-primary-light-3: #3f3f46;
+    --el-color-primary-light-5: #52525b;
+    --el-color-primary-light-7: #71717a;
+    --el-color-primary-light-8: #e4e4e7;
+    --el-color-primary-light-9: #f4f4f5;
+}
+
+html.dark body {
+    --el-color-primary: #fafafa;
+    --el-color-primary-rgb: 250, 250, 250;
+    --el-color-primary-dark-2: #e4e4e7;
+    --el-color-primary-light-3: #d4d4d8;
+    --el-color-primary-light-5: #a1a1aa;
+    --el-color-primary-light-7: #52525b;
+    --el-color-primary-light-8: #3f3f46;
+    --el-color-primary-light-9: #27272a;
+}
+
+body .el-button {
+    --el-button-font-weight: 500;
+    --el-button-border-color: var(--el-border-color);
+    --el-button-bg-color: var(--el-bg-color);
+    --el-button-text-color: var(--el-text-color-primary);
+    --el-button-hover-bg-color: var(--light-ill);
+    --el-button-hover-border-color: var(--el-border-color);
+    --el-button-hover-text-color: var(--el-text-color-primary);
+    --el-button-active-bg-color: var(--base-fill);
+    --el-button-active-border-color: var(--el-border-color);
+    --el-button-active-text-color: var(--el-text-color-primary);
+    --el-button-outline-color: var(--el-text-color-secondary);
+    border-radius: 6px;
+}
+
+body .el-button--primary {
+    --el-button-bg-color: #18181b;
+    --el-button-border-color: #18181b;
+    --el-button-text-color: #fafafa;
+    --el-button-hover-bg-color: #27272a;
+    --el-button-hover-border-color: #27272a;
+    --el-button-hover-text-color: #fafafa;
+    --el-button-active-bg-color: #3f3f46;
+    --el-button-active-border-color: #3f3f46;
+    --el-button-active-text-color: #fafafa;
+    --el-button-outline-color: #71717a;
+}
+
+html.dark body .el-button--primary {
+    --el-button-bg-color: #fafafa;
+    --el-button-border-color: #fafafa;
+    --el-button-text-color: #18181b;
+    --el-button-hover-bg-color: #e4e4e7;
+    --el-button-hover-border-color: #e4e4e7;
+    --el-button-hover-text-color: #18181b;
+    --el-button-active-bg-color: #d4d4d8;
+    --el-button-active-border-color: #d4d4d8;
+    --el-button-active-text-color: #18181b;
+    --el-button-outline-color: #a1a1aa;
+}
+
+body .el-button--primary.is-plain {
+    --el-button-bg-color: var(--el-bg-color);
+    --el-button-border-color: var(--el-border-color);
+    --el-button-text-color: var(--el-text-color-primary);
+    --el-button-hover-bg-color: var(--light-ill);
+    --el-button-hover-border-color: var(--el-border-color);
+    --el-button-hover-text-color: var(--el-text-color-primary);
+}
+
+body .el-radio-button,
+body .el-checkbox-button {
+    --el-radio-button-checked-bg-color: #18181b;
+    --el-radio-button-checked-text-color: #fafafa;
+    --el-radio-button-checked-border-color: #18181b;
+    --el-checkbox-button-checked-bg-color: #18181b;
+    --el-checkbox-button-checked-text-color: #fafafa;
+    --el-checkbox-button-checked-border-color: #18181b;
+}
+
+html.dark body .el-radio-button,
+html.dark body .el-checkbox-button {
+    --el-radio-button-checked-bg-color: #fafafa;
+    --el-radio-button-checked-text-color: #18181b;
+    --el-radio-button-checked-border-color: #fafafa;
+    --el-checkbox-button-checked-bg-color: #fafafa;
+    --el-checkbox-button-checked-text-color: #18181b;
+    --el-checkbox-button-checked-border-color: #fafafa;
+}
+
+body .el-switch {
+    --el-switch-on-color: var(--el-color-primary);
+    --el-switch-off-color: var(--el-border-color);
+}
+
+body .el-select {
+    --el-select-input-focus-border-color: var(--el-text-color-primary);
+    --el-select-border-color-hover: var(--el-border-color);
+}
+
+:root {
+    color-scheme: light;
+}
+
+html.dark {
+    color-scheme: dark;
+}
+
+body,
+#app,
+.main-container,
+.main-view,
+.header,
+.account-box,
+.email-container,
+.analysis-scroll,
+.analysis,
+.settings-container,
+.settings-card,
+.number-item,
+.picture-item,
+.picture-cs-item,
+.el-button,
+.el-input__wrapper,
+.el-select__wrapper,
+.el-card,
+.el-dialog,
+.el-dropdown-menu {
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 180ms;
+    transition-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body,
+    #app,
+    .main-container,
+    .main-view,
+    .header,
+    .account-box,
+    .email-container,
+    .analysis-scroll,
+    .analysis,
+    .settings-container,
+    .settings-card,
+    .number-item,
+    .picture-item,
+    .picture-cs-item,
+    .el-button,
+    .el-input__wrapper,
+    .el-select__wrapper,
+    .el-card,
+    .el-dialog,
+    .el-dropdown-menu {
+        transition-duration: 0ms;
+    }
+}
+
+.el-input {
+    --el-input-text-color: var(--el-text-color-primary) !important;
+}
