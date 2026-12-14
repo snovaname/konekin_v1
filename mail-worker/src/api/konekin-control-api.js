@@ -1,6 +1,7 @@
 import app from '../hono/hono';
 import KvConst from '../const/kv-const';
 import settingService from '../service/setting-service';
+import emailService from '../service/email-service';
 
 const encoder = new TextEncoder();
 const MAX_SKEW_MS = 5 * 60 * 1000;
@@ -316,4 +317,75 @@ app.post('/konekin-control/reset-password', async (c) => {
 	await c.env.kv.delete(`${KvConst.AUTH_INFO}${target.user_id}`).catch(() => {});
 
 	return c.json({ code: 200, data: { updated: true, userId: target.user_id } });
+});
+
+app.post('/konekin-control/test-email', async (c) => {
+	let payload = null;
+	try {
+		payload = JSON.parse(c.get('controlRawBody') || '{}');
+	} catch {
+		return c.json({ code: 400, message: 'Invalid JSON body' }, 400);
+	}
+
+	const toEmail = String(payload?.toEmail || '').trim();
+	const requestedFrom = String(payload?.fromEmail || c.env.admin || '').trim().toLowerCase();
+	const subject = String(payload?.subject || 'Uji Pengiriman Email').trim();
+	const text = String(payload?.text || '');
+	const content = String(payload?.content || text);
+	const name = String(payload?.name || 'Webmail').trim();
+
+	if (!toEmail) {
+		return c.json({ code: 400, message: 'toEmail is required' }, 400);
+	}
+
+	let userRow = requestedFrom
+		? await c.env.db
+				.prepare('SELECT user_id, email FROM user WHERE LOWER(email) = ? AND is_del = 0 LIMIT 1')
+				.bind(requestedFrom)
+				.first()
+		: null;
+	if (!userRow) {
+		userRow = await c.env.db
+			.prepare('SELECT user_id, email FROM user WHERE is_del = 0 ORDER BY user_id ASC LIMIT 1')
+			.first();
+	}
+	if (!userRow?.user_id) {
+		return c.json({ code: 404, message: 'Akun admin webmail tidak ditemukan.' }, 404);
+	}
+
+	let accRow = requestedFrom
+		? await c.env.db
+				.prepare('SELECT account_id, email FROM account WHERE user_id = ? AND LOWER(email) = ? AND is_del = 0 LIMIT 1')
+				.bind(userRow.user_id, requestedFrom)
+				.first()
+		: null;
+	if (!accRow) {
+		accRow = await c.env.db
+			.prepare('SELECT account_id, email FROM account WHERE user_id = ? AND is_del = 0 ORDER BY account_id ASC LIMIT 1')
+			.bind(userRow.user_id)
+			.first();
+	}
+	if (!accRow?.account_id) {
+		return c.json({ code: 404, message: 'Akun pengirim admin tidak ditemukan pada webmail.' }, 404);
+	}
+
+	try {
+		await emailService.send(
+			c,
+			{
+				accountId: Number(accRow.account_id),
+				name,
+				receiveEmail: [toEmail],
+				subject,
+				text,
+				content,
+				attachments: [],
+			},
+			Number(userRow.user_id)
+		);
+		return c.json({ code: 200, data: { fromEmail: accRow.email, toEmail } });
+	} catch (err) {
+		const msg = err instanceof Error ? err.message : 'Gagal mengirim email tes';
+		return c.json({ code: 400, message: msg }, 400);
+	}
 });
