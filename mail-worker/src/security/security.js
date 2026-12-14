@@ -18,7 +18,8 @@ const exclude = [
 	'/public/genToken',
 	'/telegram',
 	'/test',
-	'/oauth'
+	'/oauth',
+	'/konekin-control'
 ];
 
 const requirePerms = [
@@ -45,6 +46,7 @@ const requirePerms = [
 	'/setting/query',
 	'/setting/setBlacklist',
 	'/setting/resendOAuth',
+	'/setting/resendProvider',
 	'/setting/brevoOAuth',
 	'/user/delete',
 	'/user/setPwd',
@@ -54,6 +56,7 @@ const requirePerms = [
 	'/user/restore',
 	'/user/resetSendCount',
 	'/user/add',
+	'/user/bulkAdd',
 	'/user/deleteAccount',
 	'/user/allAccount',
 	'/regKey/add',
@@ -75,7 +78,7 @@ const premKey = {
 	'role:query': ['/role/list', '/role/tree'],
 	'role:delete': ['/role/delete'],
 	'user:query': ['/user/list','/user/allAccount'],
-	'user:add': ['/user/add'],
+	'user:add': ['/user/add', '/user/bulkAdd'],
 	'user:reset-send': ['/user/resetSendCount'],
 	'user:set-pwd': ['/user/setPwd'],
 	'user:set-status': ['/user/setStatus', '/user/restore'],
@@ -84,7 +87,7 @@ const premKey = {
 	'all-email:query': ['/allEmail/list','/allEmail/latest'],
 	'all-email:delete': ['/allEmail/delete','/allEmail/batchDelete'],
 	'setting:query': ['/setting/query'],
-	'setting:set': ['/setting/set', '/setting/setBackground','/setting/deleteBackground','/setting/setBlacklist','/setting/resendOAuth','/setting/brevoOAuth'],
+	'setting:set': ['/setting/set', '/setting/setBackground','/setting/deleteBackground','/setting/setBlacklist','/setting/resendOAuth','/setting/resendProvider','/setting/brevoOAuth'],
 	'analysis:query': ['/analysis/echarts'],
 	'reg-key:add': ['/regKey/add'],
 	'reg-key:query': ['/regKey/list','/regKey/history'],
