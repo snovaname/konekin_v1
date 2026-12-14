@@ -562,12 +562,12 @@ const emailService = {
 			}
 		};
 
-		// Station mail stays local; Brevo is primary for external recipients and Resend is the quota fallback.
+		// Station mail stays local; external recipients use Resend.
 		let deliveries;
 		if (allInternal) {
 			deliveries = this.sendInternal(c, context);
 		} else {
-			deliveries = this.sendBrevo(c, context);
+			deliveries = this.sendResend(c, context);
 		}
 
 		const emailResults = [];
@@ -637,9 +637,15 @@ const emailService = {
 					}
 				}
 				if (brevoLimited) {
-					const resendToken = await resendOAuthService.accessToken(c, domain);
+					let resendToken = await resendOAuthService.accessToken(c, domain);
 					if (!resendToken) throw new BizError(t('brevoNoFallback'));
-					const result = await this.sendByResend(resendToken, params);
+					let result = await this.sendByResend(resendToken, params);
+					if (result.error && this.isResendAuthError(result.error)) {
+						resendToken = await resendOAuthService.accessToken(c, domain, { forceRefresh: true });
+						if (resendToken) {
+							result = await this.sendByResend(resendToken, params);
+						}
+					}
 					if (result.error) throw new BizError(result.error.message);
 					providerId = result.data.id;
 				}
@@ -692,9 +698,17 @@ const emailService = {
 		return data;
 	},
 
+	isResendAuthError(err) {
+		if (!err) return false;
+		const status = Number(err.statusCode || err.status || 0);
+		if (status === 401) return true;
+		const msg = String(err.message || err.name || '');
+		return /expired|invalid.*token|api key is invalid|unauthorized|invalid_access_token/i.test(msg);
+	},
+
 	// Resend OAuth uses single-message sending; divide mode sends one-by-one.
 	async *sendResend(c, { separate, domain, sendParams, saveParams }) {
-		const credential = await resendOAuthService.accessToken(c, domain);
+		let credential = await resendOAuthService.accessToken(c, domain);
 		if (!credential) throw new BizError(t('noSendProvider'));
 		if (separate) {
 			for (const address of sendParams.receiveEmail) {
@@ -702,6 +716,13 @@ const emailService = {
 				let result;
 				try {
 					result = await this.sendByResend(credential, {...sendParams, receiveEmail});
+					if (result.error && this.isResendAuthError(result.error)) {
+						const refreshed = await resendOAuthService.accessToken(c, domain, { forceRefresh: true });
+						if (refreshed) {
+							credential = refreshed;
+							result = await this.sendByResend(credential, {...sendParams, receiveEmail});
+						}
+					}
 					if (result.error) throw new BizError(result.error.message);
 				} catch (error) {
 					yield {error: {message: error.message}};
@@ -714,6 +735,13 @@ const emailService = {
 		let result;
 		try {
 			result = await this.sendByResend(credential, sendParams);
+			if (result.error && this.isResendAuthError(result.error)) {
+				const refreshed = await resendOAuthService.accessToken(c, domain, { forceRefresh: true });
+				if (refreshed) {
+					credential = refreshed;
+					result = await this.sendByResend(credential, sendParams);
+				}
+			}
 		} catch (error) {
 			throw error;
 		}
@@ -1075,26 +1103,39 @@ const emailService = {
 	//站内邮件不经过 email 事件，在这里按转发规则推送
 	async forwardOnSiteEmail(c, emailRowList, { sendParams }) {
 
-		const { tgBotStatus, tgChatId, forwardStatus, forwardEmail, webhookStatus, webhookUrl, webhookRetry, webhookSecret, ruleEmail, ruleType } = await settingService.query(c);
+		const { forwardStatus, forwardEmail, webhookStatus, webhookUrl, webhookRetry, webhookSecret, ruleEmail, ruleType } = await settingService.query(c);
+
+		const allUserIds = [...new Set(emailRowList.map(row => row.userId).filter(Boolean))];
+		const allUserRows = allUserIds.length
+			? await orm(c).select({
+				userId: user.userId,
+				email: user.email,
+				tgBotToken: user.tgBotToken,
+				tgChatId: user.tgChatId,
+				tgBotStatus: user.tgBotStatus
+			}).from(user).where(inArray(user.userId, allUserIds)).all()
+			: [];
+		const userById = Object.fromEntries(allUserRows.map(row => [row.userId, row]));
+
+		// Penerusan ke Bot Telegram pribadi masing-masing user penerima
+		for (const emailRow of emailRowList) {
+			const targetUser = userById[emailRow.userId];
+			if (targetUser && targetUser.tgBotStatus === settingConst.tgBotStatus.OPEN && targetUser.tgBotToken && targetUser.tgChatId) {
+				await telegramService.sendEmailToBot(c, emailRow, {
+					tgBotToken: targetUser.tgBotToken,
+					tgChatId: targetUser.tgChatId
+				});
+			}
+		}
 
 		if (ruleType === settingConst.ruleType.RULE) {
-			const userIds = [...new Set(emailRowList.map(row => row.userId).filter(Boolean))];
-			const userRows = userIds.length
-				? await orm(c).select({ userId: user.userId, email: user.email }).from(user).where(inArray(user.userId, userIds)).all()
-				: [];
-			const userEmailById = Object.fromEntries(userRows.map(row => [row.userId, row.email]));
 			emailRowList = emailRowList.filter(emailRow => this.matchForwardRule({
 				ruleEmail,
-				userEmail: userEmailById[emailRow.userId]
+				userEmail: userById[emailRow.userId]?.email
 			}));
 		}
 
 		for (const emailRow of emailRowList) {
-
-			//转发到TG
-			if (tgBotStatus === settingConst.tgBotStatus.OPEN && tgChatId) {
-				await telegramService.sendEmailToBot(c, emailRow);
-			}
 
 			//转发到 Webhook
 			if (webhookStatus === settingConst.webhookStatus.OPEN && webhookUrl) {

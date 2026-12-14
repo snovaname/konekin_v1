@@ -50,6 +50,8 @@ function parseGrantRow(rawCredentials) {
 			keyHint: isApiKey ? maskKeyHint(grant?.accessToken) : null,
 			domainVerified: typeof grant?.domainVerified === 'boolean' ? grant.domainVerified : null,
 			domainCheckNote: grant?.domainCheckNote ?? null,
+			expiresAt: typeof grant?.expiresAt === 'number' ? grant.expiresAt : null,
+			hasRefreshToken: Boolean(grant?.refreshToken),
 		};
 	} catch {
 		return {

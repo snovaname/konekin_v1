@@ -165,7 +165,7 @@
 <script setup>
 import tinyEditor from '@/components/tiny-editor/index.vue'
 import {h, nextTick, onMounted, onUnmounted, reactive, ref, toRaw, computed} from "vue";
-import {Icon} from "@iconify/vue";
+import {Icon} from "@/components/app-icon";
 import {useUserStore} from "@/store/user.js";
 import {emailSend} from "@/request/email.js";
 import {isEmail} from "@/utils/verify-utils.js";
@@ -551,7 +551,8 @@ async function sendEmail() {
       title: t('sendFailMsg'),
       type: e.code === 403 ? 'warning' : 'error',
       message: h('span', {style: 'color: teal'}, e.message),
-      position: 'bottom-right'
+      position: 'bottom-right',
+      duration: 8000,
     })
     if (e.code === 401) {
       localStorage.removeItem('token');
@@ -698,7 +699,7 @@ function open() {
     form.name = accountStore.currentAccount.name;
   }
   show.value = true;
-  editor.value.focus()
+  editor.value?.focus?.()
 }
 
 function openDraft(draft) {
@@ -713,7 +714,7 @@ function openDraft(draft) {
   defValue.value = ''
   setTimeout(() => defValue.value = form.content)
   show.value = true;
-  editor.value.focus()
+  editor.value?.focus?.()
 }
 
 const handleKeyDown = (event) => {
@@ -811,18 +812,21 @@ function close() {
   left: 0;
   width: 100%;
   height: 100%;
+  z-index: 1500;
+  background: rgba(23, 23, 23, 0.36);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
 
   .write-box {
-    background: var(--el-bg-color);
-    width: min(1367px, calc(100% - 80px));
-    box-shadow: var(--el-box-shadow-light);
-    border: 1px solid var(--el-border-color-light);
+    background: var(--konekin-surface);
+    width: min(1240px, calc(100% - 64px));
+    box-shadow: 0 20px 50px rgba(23, 23, 23, 0.16);
+    border: 1px solid var(--konekin-border);
     transition: var(--el-transition-duration);
-    padding: 15px;
-    border-radius: 8px;
+    padding: 18px 20px;
+    border-radius: 18px;
     display: grid;
     grid-template-rows: auto 1fr;
     overflow: hidden;
@@ -831,7 +835,7 @@ function close() {
       height: 100%;
       border-radius: 0;
       border: 0;
-      padding-top: 10px;
+      padding: 12px 14px;
     }
 
     @media (min-width: 1025px) {
@@ -841,6 +845,9 @@ function close() {
     .title {
       display: flex;
       justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--konekin-border-subtle);
       .title-left {
         align-items: center;
         display: grid;
